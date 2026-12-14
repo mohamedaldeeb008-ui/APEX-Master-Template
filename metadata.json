@@ -1,0 +1,6 @@
+{
+  "name": "Phone World | عالم الجوالات",
+  "description": "متجر عالم الجوالات للهواتف الذكية الأصلية — أحدث الإصدارات بضمان رسمي وتواصل وطلب مباشر عبر واتساب.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
