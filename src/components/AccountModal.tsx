@@ -1,9 +1,11 @@
 import { Check, Settings, ShoppingBag, User, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
-import { CustomerCheckoutInfo } from '../types/store';
+import { DEFAULT_STORE_CONFIG } from '../data/products';
+import { CustomerCheckoutInfo, StoreIdentityConfig } from '../types/store';
 
 interface AccountModalProps {
   isOpen: boolean;
+  storeConfig?: StoreIdentityConfig;
   customerInfo: CustomerCheckoutInfo;
   cartCount: number;
   onSaveCustomerInfo: (info: CustomerCheckoutInfo) => void;
@@ -14,6 +16,7 @@ interface AccountModalProps {
 
 export function AccountModal({
   isOpen,
+  storeConfig = DEFAULT_STORE_CONFIG,
   customerInfo,
   cartCount,
   onSaveCustomerInfo,
@@ -111,8 +114,8 @@ export function AccountModal({
               dir="ltr"
               value={draft.phone}
               onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-              placeholder="091XXXXXXX"
-              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#E5E0D5] bg-[#F8F6F1] text-sm font-mono text-right focus:bg-white focus:border-[#C5A46D] focus:outline-none"
+              placeholder={storeConfig.phonePlaceholder || '091XXXXXXX'}
+              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[var(--store-border)] bg-[var(--store-bg)] text-sm font-mono text-right focus:bg-[var(--store-surface)] focus:border-[var(--store-accent)] focus:outline-none"
             />
           </div>
 
@@ -126,7 +129,7 @@ export function AccountModal({
                 type="text"
                 value={draft.city}
                 onChange={(e) => setDraft({ ...draft, city: e.target.value })}
-                placeholder="طرابلس، بنغازي، مصراتة..."
+                placeholder={storeConfig.cityPlaceholder || 'طرابلس، بنغازي، مصراتة...'}
                 className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#E5E0D5] bg-[#F8F6F1] text-sm focus:bg-white focus:border-[#C5A46D] focus:outline-none"
               />
             </div>

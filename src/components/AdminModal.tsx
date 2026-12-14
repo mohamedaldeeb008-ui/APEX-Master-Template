@@ -84,7 +84,7 @@ export function AdminModal({
 
     const created: StoreProduct = {
       id: `custom-${Date.now()}`,
-      brand: newBrand.trim() || 'Phone World',
+      brand: newBrand.trim() || storeConfig.storeName,
       brandGroup: newCategory === 'phones' ? newBrand.trim() || 'Other' : undefined,
       name: newEnglishName.trim() || newArabicName.trim(),
       arabicName: newArabicName.trim(),
@@ -414,7 +414,7 @@ export function AdminModal({
                       className="px-2.5 py-2 min-h-[40px] rounded-lg border border-[#E5E0D5] bg-white text-xs sm:text-sm"
                     >
                       {categories
-                        .filter((c) => c.id !== 'special-offers')
+                        .filter((c) => !c.isSpecialOffers && c.id !== 'special-offers')
                         .map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.label}

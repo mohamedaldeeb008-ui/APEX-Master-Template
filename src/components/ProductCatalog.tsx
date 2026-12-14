@@ -4,6 +4,7 @@ import {
   CategoryId,
   PromotionalOffer,
   StoreCategoryConfig,
+  StoreFilterConfig,
   StoreIdentityConfig,
   StoreProduct,
 } from '../types/store';
@@ -16,6 +17,7 @@ interface ProductCatalogProps {
   categories: StoreCategoryConfig[];
   currencyLabel: string;
   storeConfig?: StoreIdentityConfig;
+  filterConfig?: StoreFilterConfig;
   activeOffers: PromotionalOffer[];
   searchQuery: string;
   favoriteIds: string[];
@@ -35,6 +37,7 @@ export function ProductCatalog({
   categories,
   currencyLabel,
   storeConfig,
+  filterConfig,
   activeOffers,
   searchQuery,
   favoriteIds,
@@ -48,10 +51,13 @@ export function ProductCatalog({
   onAddToCart,
   onOpenDetails,
 }: ProductCatalogProps) {
-  const [selectedCategory, setSelectedCategory] = useState<'all' | Exclude<CategoryId, 'special-offers'>>('all');
+  const defaultMaxPrice = filterConfig?.maxDefaultPrice ?? 10000;
+  const priceTiers = filterConfig?.priceTiers ?? [500, 2000, 4000, 7000];
+
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [selectedSpec, setSelectedSpec] = useState<string>('all');
-  const [maxPrice, setMaxPrice] = useState<number>(10000);
+  const [maxPrice, setMaxPrice] = useState<number>(defaultMaxPrice);
   const [sortBy, setSortBy] = useState<SortOption>('featured');
 
   const enabledCategoryIds = useMemo(
@@ -70,7 +76,13 @@ export function ProductCatalog({
     return ['all', ...Array.from(set)];
   }, [enabledProducts]);
 
-  const availableSpecs = ['all', '5G', 'OLED', '4K', 'لاسلكي', 'شحن سريع', 'قيمنق'];
+  const availableSpecs = useMemo(() => {
+    if (filterConfig?.specTags && filterConfig.specTags.length > 0) {
+      return ['all', ...filterConfig.specTags];
+    }
+    const set = new Set(enabledProducts.flatMap((p) => p.specTags));
+    return ['all', ...Array.from(set)];
+  }, [filterConfig, enabledProducts]);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -111,19 +123,22 @@ export function ProductCatalog({
   ]);
 
   const remainingCategories = categories.filter(
-    (c) => c.enabled && c.id !== 'special-offers'
+    (c) => c.enabled && !c.isSpecialOffers && c.id !== 'special-offers'
   );
 
   return (
-    <section id="catalog" className="bg-white py-10 sm:py-16 border-b border-[#E5E0D5]">
+    <section
+      id="catalog"
+      className="bg-[var(--store-surface)] py-10 sm:py-16 border-b border-[var(--store-border)]"
+    >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Heading + Compare & Request Actions */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 sm:pb-8 border-b border-[#E5E0D5]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 sm:pb-8 border-b border-[var(--store-border)]">
           <div>
-            <p className="text-xs sm:text-sm font-semibold text-[#8E6F3E] mb-1">
+            <p className="text-xs sm:text-sm font-semibold text-[var(--store-accent-text)] mb-1">
               باقي الأقسام والتصنيفات · {filteredProducts.length} منتج
             </p>
-            <h2 className="font-display text-xl sm:text-3xl font-extrabold text-[#202020] [text-wrap:balance]">
+            <h2 className="font-display text-xl sm:text-3xl font-extrabold text-[var(--store-ink)] [text-wrap:balance]">
               تصفح جميع المنتجات حسب القسم والمواصفات
             </h2>
           </div>
@@ -133,7 +148,7 @@ export function ProductCatalog({
               <button
                 type="button"
                 onClick={onOpenCompare}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-lg bg-[#202020] text-[#C5A46D] text-xs sm:text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-lg bg-[var(--store-ink)] text-[var(--store-accent)] text-xs sm:text-sm font-semibold cursor-pointer"
               >
                 <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>مقارنة ({compareIds.length})</span>
@@ -143,7 +158,7 @@ export function ProductCatalog({
             <button
               type="button"
               onClick={onOpenProductRequest}
-              className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-lg border border-[#D8D1C5] hover:border-[#202020] text-[#202020] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-lg border border-[var(--store-border-strong)] hover:border-[var(--store-ink)] text-[var(--store-ink)] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
               <span>اطلب منتجاً غير متوفر</span>
             </button>
@@ -157,8 +172,8 @@ export function ProductCatalog({
             onClick={() => setSelectedCategory('all')}
             className={`px-4 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-[#202020] text-white'
-                : 'bg-[#F8F6F1] text-[#202020] border border-[#E5E0D5] hover:border-[#C5A46D]'
+                ? 'bg-[var(--store-ink)] text-white'
+                : 'bg-[var(--store-bg)] text-[var(--store-ink)] border border-[var(--store-border)] hover:border-[var(--store-accent)]'
             }`}
           >
             جميع الأقسام
@@ -170,13 +185,11 @@ export function ProductCatalog({
               <button
                 key={cat.id}
                 type="button"
-                onClick={() =>
-                  setSelectedCategory(cat.id as Exclude<CategoryId, 'special-offers'>)
-                }
+                onClick={() => setSelectedCategory(cat.id)}
                 className={`px-4 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#202020] text-white'
-                    : 'bg-[#F8F6F1] text-[#202020] border border-[#E5E0D5] hover:border-[#C5A46D]'
+                    ? 'bg-[var(--store-ink)] text-white'
+                    : 'bg-[var(--store-bg)] text-[var(--store-ink)] border border-[var(--store-border)] hover:border-[var(--store-accent)]'
                 }`}
               >
                 {cat.label}
@@ -186,11 +199,11 @@ export function ProductCatalog({
         </div>
 
         {/* Filters: Search, Brand, Specifications, Price, Sort */}
-        <div className="p-4 rounded-2xl bg-[#F8F6F1] border border-[#E5E0D5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6 sm:mb-8">
+        <div className="p-4 rounded-2xl bg-[var(--store-bg)] border border-[var(--store-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6 sm:mb-8">
           {/* Search */}
           <div className="relative">
             <Search
-              className="w-4 h-4 text-[#73726E] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[var(--store-ink-subtle)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -199,14 +212,14 @@ export function ProductCatalog({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="ابحث بالاسم أو المواصفات..."
               aria-label="بحث في الكتالوج"
-              className="w-full pr-9 pl-8 py-2 min-h-[42px] rounded-lg border border-[#E5E0D5] bg-white text-xs sm:text-sm text-[#202020] focus:border-[#C5A46D] focus:outline-none"
+              className="w-full pr-9 pl-8 py-2 min-h-[42px] rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] text-xs sm:text-sm text-[var(--store-ink)] focus:border-[var(--store-accent)] focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
                 aria-label="مسح البحث"
-                className="absolute left-2 top-1/2 -translate-y-1/2 p-1 text-[#73726E] hover:text-[#202020] cursor-pointer"
+                className="absolute left-2 top-1/2 -translate-y-1/2 p-1 text-[var(--store-ink-subtle)] hover:text-[var(--store-ink)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -218,7 +231,7 @@ export function ProductCatalog({
             value={selectedBrand}
             onChange={(e) => setSelectedBrand(e.target.value)}
             aria-label="تصفية حسب الماركة"
-            className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#E5E0D5] bg-white text-xs sm:text-sm font-medium text-[#202020] focus:border-[#C5A46D] focus:outline-none cursor-pointer"
+            className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] text-xs sm:text-sm font-medium text-[var(--store-ink)] focus:border-[var(--store-accent)] focus:outline-none cursor-pointer"
           >
             {availableBrands.map((brand) => (
               <option key={brand} value={brand}>
@@ -232,7 +245,7 @@ export function ProductCatalog({
             value={selectedSpec}
             onChange={(e) => setSelectedSpec(e.target.value)}
             aria-label="تصفية حسب المواصفات"
-            className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#E5E0D5] bg-white text-xs sm:text-sm font-medium text-[#202020] focus:border-[#C5A46D] focus:outline-none cursor-pointer"
+            className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] text-xs sm:text-sm font-medium text-[var(--store-ink)] focus:border-[var(--store-accent)] focus:outline-none cursor-pointer"
           >
             {availableSpecs.map((spec) => (
               <option key={spec} value={spec}>
@@ -246,26 +259,27 @@ export function ProductCatalog({
             value={String(maxPrice)}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
             aria-label="تصفية حسب السعر"
-            className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[#E5E0D5] bg-white text-xs sm:text-sm font-medium text-[#202020] focus:border-[#C5A46D] focus:outline-none cursor-pointer"
+            className="w-full px-3 py-2 min-h-[42px] rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] text-xs sm:text-sm font-medium text-[var(--store-ink)] focus:border-[var(--store-accent)] focus:outline-none cursor-pointer"
           >
-            <option value="10000">السعر: الكل</option>
-            <option value="500">أقل من 500 {currencyLabel}</option>
-            <option value="2000">أقل من 2,000 {currencyLabel}</option>
-            <option value="4000">أقل من 4,000 {currencyLabel}</option>
-            <option value="7000">أقل من 7,000 {currencyLabel}</option>
+            <option value={String(defaultMaxPrice)}>السعر: الكل</option>
+            {priceTiers.map((tier) => (
+              <option key={tier} value={String(tier)}>
+                أقل من {tier.toLocaleString('en-US')} {currencyLabel}
+              </option>
+            ))}
           </select>
 
           {/* Sort */}
           <div className="relative flex items-center">
             <SlidersHorizontal
-              className="w-4 h-4 text-[#73726E] absolute right-3 pointer-events-none"
+              className="w-4 h-4 text-[var(--store-ink-subtle)] absolute right-3 pointer-events-none"
               aria-hidden="true"
             />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="ترتيب المنتجات"
-              className="w-full pr-9 pl-3 py-2 min-h-[42px] rounded-lg border border-[#E5E0D5] bg-white text-xs sm:text-sm font-medium text-[#202020] focus:border-[#C5A46D] focus:outline-none cursor-pointer"
+              className="w-full pr-9 pl-3 py-2 min-h-[42px] rounded-lg border border-[var(--store-border)] bg-[var(--store-surface)] text-xs sm:text-sm font-medium text-[var(--store-ink)] focus:border-[var(--store-accent)] focus:outline-none cursor-pointer"
             >
               <option value="featured">الأكثر مبيعاً</option>
               <option value="price-asc">السعر: من الأقل</option>
@@ -276,14 +290,14 @@ export function ProductCatalog({
 
         {/* Remaining Category Quick Cards */}
         {selectedCategory !== 'all' && (
-          <div className="mb-6 flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-[#F8F6F1] border border-[#E5E0D5]">
-            <span className="text-xs sm:text-sm font-semibold text-[#202020]">
+          <div className="mb-6 flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-[var(--store-bg)] border border-[var(--store-border)]">
+            <span className="text-xs sm:text-sm font-semibold text-[var(--store-ink)]">
               تستعرض الآن قسماً محدداً — هل تفضل فتح صفحة القسم المتخصصة؟
             </span>
             <button
               type="button"
               onClick={() => onSelectCategoryPage(selectedCategory)}
-              className="text-xs sm:text-sm font-bold text-[#8E6F3E] hover:text-[#202020] whitespace-nowrap cursor-pointer"
+              className="text-xs sm:text-sm font-bold text-[var(--store-accent-text)] hover:text-[var(--store-ink)] whitespace-nowrap cursor-pointer"
             >
               فتح صفحة القسم ←
             </button>
@@ -313,12 +327,12 @@ export function ProductCatalog({
             })}
           </div>
         ) : (
-          <div className="py-14 px-6 text-center border border-[#E5E0D5] rounded-2xl bg-[#F8F6F1] space-y-4">
+          <div className="py-14 px-6 text-center border border-[var(--store-border)] rounded-2xl bg-[var(--store-bg)] space-y-4">
             <div className="space-y-1.5">
-              <p className="font-display text-lg font-bold text-[#202020]">
+              <p className="font-display text-lg font-bold text-[var(--store-ink)]">
                 لم نجد منتجات مطابقة للفلاتر المختارة
               </p>
-              <p className="text-sm text-[#6B6A66]">
+              <p className="text-sm text-[var(--store-ink-muted)]">
                 يمكنك إعادة ضبط الفلاتر أو طلب توفير المنتج غير المتوفر مباشرة.
               </p>
             </div>
@@ -330,16 +344,16 @@ export function ProductCatalog({
                   setSelectedCategory('all');
                   setSelectedBrand('all');
                   setSelectedSpec('all');
-                  setMaxPrice(10000);
+                  setMaxPrice(defaultMaxPrice);
                 }}
-                className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[#202020] text-white text-sm font-semibold cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-lg bg-[var(--store-ink)] text-white text-sm font-semibold cursor-pointer"
               >
                 إعادة ضبط الفلاتر
               </button>
               <button
                 type="button"
                 onClick={onOpenProductRequest}
-                className="px-5 py-2.5 min-h-[44px] rounded-lg border border-[#C5A46D] text-[#202020] text-sm font-semibold cursor-pointer"
+                className="px-5 py-2.5 min-h-[44px] rounded-lg border border-[var(--store-accent)] text-[var(--store-ink)] text-sm font-semibold cursor-pointer"
               >
                 اطلب توفير منتج غير متوفر
               </button>

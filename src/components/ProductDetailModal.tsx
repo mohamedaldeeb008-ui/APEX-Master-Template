@@ -191,7 +191,7 @@ export function ProductDetailModal({
                   {formatPrice(activeOffer.originalPrice, storeConfig.currencyLabel)}
                 </span>
               )}
-              <span className="text-xs text-[#73726E]">السعر بالدينار الليبي</span>
+              <span className="text-xs text-[#73726E]">السعر ({storeConfig.currencyLabel})</span>
             </div>
 
             <p className="text-sm text-[#6B6A66] leading-relaxed">{product.description}</p>

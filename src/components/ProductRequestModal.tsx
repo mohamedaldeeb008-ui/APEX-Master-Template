@@ -171,7 +171,7 @@ export function ProductRequestModal({
                   dir="ltr"
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
-                  placeholder="091XXXXXXX"
+                  placeholder={storeConfig.phonePlaceholder || '091XXXXXXX'}
                   className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#E5E0D5] bg-[#F8F6F1] focus:bg-white focus:border-[#C5A46D] focus:outline-none text-sm font-mono text-right"
                 />
               </div>

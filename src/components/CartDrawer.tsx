@@ -352,7 +352,7 @@ export function CartDrawer({
                     onUpdateCustomerInfo({ ...customerInfo, phone: e.target.value });
                     if (formErrors.phone) setFormErrors({ ...formErrors, phone: undefined });
                   }}
-                  placeholder="091XXXXXXX"
+                  placeholder={storeConfig.phonePlaceholder || '091XXXXXXX'}
                   className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#E5E0D5] bg-[#F8F6F1] text-sm font-mono text-[#202020] text-right focus:bg-white focus:border-[#C5A46D] focus:outline-none"
                 />
                 {formErrors.phone && <p className="text-xs text-red-600">{formErrors.phone}</p>}
@@ -371,7 +371,7 @@ export function CartDrawer({
                       onUpdateCustomerInfo({ ...customerInfo, city: e.target.value });
                       if (formErrors.city) setFormErrors({ ...formErrors, city: undefined });
                     }}
-                    placeholder="طرابلس، بنغازي، مصراتة..."
+                    placeholder={storeConfig.cityPlaceholder || 'طرابلس، بنغازي، مصراتة...'}
                     className="w-full px-3.5 py-2.5 min-h-[44px] rounded-lg border border-[#E5E0D5] bg-[#F8F6F1] text-sm text-[#202020] focus:bg-white focus:border-[#C5A46D] focus:outline-none"
                   />
                   {formErrors.city && <p className="text-xs text-red-600">{formErrors.city}</p>}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { CSSProperties, useEffect, useMemo, useState } from 'react';
 import { AccountModal } from './components/AccountModal';
 import { AdminModal } from './components/AdminModal';
 import { CartDrawer } from './components/CartDrawer';
@@ -15,11 +15,9 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductRequestModal } from './components/ProductRequestModal';
 import { ProductShowcaseSection } from './components/ProductShowcaseSections';
 import {
-  DEFAULT_CATEGORIES,
-  DEFAULT_STORE_CONFIG,
-  INITIAL_OFFERS,
-  INITIAL_PRODUCTS,
-} from './data/products';
+  createTenantLocalRepository,
+  resolveActiveStoreSlug,
+} from './services/storeRepository';
 import {
   CartItem,
   CategoryId,
@@ -32,15 +30,6 @@ import {
   StoreProduct,
 } from './types/store';
 
-const CART_STORAGE_KEY = 'phone_world_cart_v1';
-const CUSTOMER_STORAGE_KEY = 'phone_world_customer_v1';
-const STORE_CONFIG_STORAGE_KEY = 'phone_world_config_v2';
-const CATEGORIES_STORAGE_KEY = 'phone_world_categories_v2';
-const PRODUCTS_STORAGE_KEY = 'phone_world_products_v2';
-const FAVORITES_STORAGE_KEY = 'phone_world_favorites_v1';
-const COMPARE_STORAGE_KEY = 'phone_world_compare_v1';
-const REQUESTS_STORAGE_KEY = 'phone_world_requests_v1';
-
 const DEFAULT_CUSTOMER: CustomerCheckoutInfo = {
   fullName: '',
   phone: '',
@@ -49,50 +38,30 @@ const DEFAULT_CUSTOMER: CustomerCheckoutInfo = {
   notes: '',
 };
 
-function readJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
 export default function App() {
-  const [storeConfig, setStoreConfig] = useState<StoreIdentityConfig>(() => ({
-    ...DEFAULT_STORE_CONFIG,
-    ...readJson<Partial<StoreIdentityConfig>>(STORE_CONFIG_STORAGE_KEY, {}),
-  }));
-  const [categories, setCategories] = useState<StoreCategoryConfig[]>(() => {
-    const saved = readJson<StoreCategoryConfig[] | null>(CATEGORIES_STORAGE_KEY, null);
-    if (!Array.isArray(saved) || saved.length === 0) return DEFAULT_CATEGORIES;
-    return DEFAULT_CATEGORIES.map((def) => {
-      const match = saved.find((s) => s.id === def.id);
-      return match ? { ...def, enabled: match.enabled } : def;
-    });
-  });
-  const [products, setProducts] = useState<StoreProduct[]>(() => {
-    const saved = readJson<StoreProduct[] | null>(PRODUCTS_STORAGE_KEY, null);
-    return Array.isArray(saved) && saved.length > 0 ? saved : INITIAL_PRODUCTS;
-  });
-  const [offers] = useState(INITIAL_OFFERS);
+  const [activeSlug] = useState<string>(() => resolveActiveStoreSlug());
+  const repository = useMemo(() => createTenantLocalRepository(activeSlug), [activeSlug]);
 
-  const [cartItems, setCartItems] = useState<CartItem[]>(() =>
-    readJson<CartItem[]>(CART_STORAGE_KEY, [])
+  const [storeConfig, setStoreConfig] = useState<StoreIdentityConfig>(() =>
+    repository.loadIdentity()
   );
-  const [customerInfo, setCustomerInfo] = useState<CustomerCheckoutInfo>(() => ({
-    ...DEFAULT_CUSTOMER,
-    ...readJson<Partial<CustomerCheckoutInfo>>(CUSTOMER_STORAGE_KEY, {}),
-  }));
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
-    readJson<string[]>(FAVORITES_STORAGE_KEY, [])
+  const [categories, setCategories] = useState<StoreCategoryConfig[]>(() =>
+    repository.loadCategories()
   );
-  const [compareIds, setCompareIds] = useState<string[]>(() =>
-    readJson<string[]>(COMPARE_STORAGE_KEY, [])
+  const [products, setProducts] = useState<StoreProduct[]>(() => repository.loadProducts());
+  const [offers] = useState(() => repository.seed.offers);
+  const heroConfig = repository.seed.hero;
+  const filterConfig = repository.seed.filterConfig;
+  const theme = repository.seed.theme;
+
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => repository.loadCart());
+  const [customerInfo, setCustomerInfo] = useState<CustomerCheckoutInfo>(() =>
+    repository.loadCustomer(DEFAULT_CUSTOMER)
   );
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => repository.loadFavorites());
+  const [compareIds, setCompareIds] = useState<string[]>(() => repository.loadCompare());
   const [productRequests, setProductRequests] = useState<ProductRequestItem[]>(() =>
-    readJson<ProductRequestItem[]>(REQUESTS_STORAGE_KEY, [])
+    repository.loadRequests()
   );
 
   const [activeCategoryView, setActiveCategoryView] = useState<CategoryId | null>(null);
@@ -106,6 +75,15 @@ export default function App() {
   const [activeProduct, setActiveProduct] = useState<StoreProduct | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
+  // Sync page metadata with active store identity
+  useEffect(() => {
+    document.title = `${storeConfig.storeName} | ${storeConfig.storeArabicName}`;
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) {
+      descMeta.setAttribute('content', storeConfig.description || storeConfig.tagline);
+    }
+  }, [storeConfig]);
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNowMs(Date.now());
@@ -114,68 +92,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [cartItems]);
+    repository.saveCart(cartItems);
+  }, [repository, cartItems]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customerInfo));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [customerInfo]);
+    repository.saveCustomer(customerInfo);
+  }, [repository, customerInfo]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORE_CONFIG_STORAGE_KEY, JSON.stringify(storeConfig));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [storeConfig]);
+    repository.saveIdentity(storeConfig);
+  }, [repository, storeConfig]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [categories]);
+    repository.saveCategories(categories);
+  }, [repository, categories]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [products]);
+    repository.saveProducts(products);
+  }, [repository, products]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteIds));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [favoriteIds]);
+    repository.saveFavorites(favoriteIds);
+  }, [repository, favoriteIds]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(compareIds));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [compareIds]);
+    repository.saveCompare(compareIds);
+  }, [repository, compareIds]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(productRequests));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [productRequests]);
+    repository.saveRequests(productRequests);
+  }, [repository, productRequests]);
 
   // Ensure hidden categories cannot remain open
   useEffect(() => {
@@ -185,6 +131,29 @@ export default function App() {
       setActiveCategoryView(null);
     }
   }, [categories, activeCategoryView]);
+
+  const themeCssVars = useMemo(
+    () =>
+      ({
+        '--store-bg': theme.background,
+        '--store-surface': theme.surface,
+        '--store-surface-alt': theme.surfaceMuted,
+        '--store-ink': theme.ink,
+        '--store-ink-muted': theme.inkMuted,
+        '--store-ink-subtle': theme.inkSubtle,
+        '--store-accent': theme.accent,
+        '--store-accent-hover': theme.accentHover,
+        '--store-accent-text': theme.accentText,
+        '--store-border': theme.border,
+        '--store-border-strong': theme.borderStrong,
+        '--store-border-subtle': theme.borderSubtle,
+        '--store-hero-bg': theme.heroBg,
+        '--store-hero-card': theme.heroCard,
+        '--store-hero-text': theme.heroText,
+        '--store-hero-muted': theme.heroMuted,
+      }) as CSSProperties,
+    [theme]
+  );
 
   const enabledCategoryIds = useMemo(
     () => new Set(categories.filter((c) => c.enabled).map((c) => c.id)),
@@ -211,7 +180,10 @@ export default function App() {
     [visibleOffers, nowMs]
   );
 
-  const isSpecialOffersEnabled = enabledCategoryIds.has('special-offers');
+  const specialOffersCategory = categories.find(
+    (c) => c.isSpecialOffers || c.id === 'special-offers'
+  );
+  const isSpecialOffersEnabled = specialOffersCategory ? specialOffersCategory.enabled : false;
 
   const handleSelectCategoryPage = (categoryId: CategoryId) => {
     setActiveCategoryView(categoryId);
@@ -347,9 +319,9 @@ export default function App() {
   };
 
   const handleResetAdminDefaults = () => {
-    setStoreConfig(DEFAULT_STORE_CONFIG);
-    setCategories(DEFAULT_CATEGORIES);
-    setProducts(INITIAL_PRODUCTS);
+    setStoreConfig(repository.seed.identity);
+    setCategories(repository.seed.categories);
+    setProducts(repository.seed.products);
   };
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -379,13 +351,6 @@ export default function App() {
     [enabledProducts]
   );
 
-  const featuredPhone =
-    products.find((p) => p.id === 'iphone-16-pro-max') ?? products[0];
-  const promoConsole =
-    products.find((p) => p.id === 'ps5-slim-disc') ?? products[1] ?? products[0];
-  const promoHeadphones =
-    products.find((p) => p.id === 'wh-pro-anc-headphones') ?? products[2] ?? products[0];
-
   const activeCategoryConfig = activeCategoryView
     ? categories.find((c) => c.id === activeCategoryView && c.enabled) ?? null
     : null;
@@ -395,7 +360,11 @@ export default function App() {
     : undefined;
 
   return (
-    <div dir="rtl" className="min-h-screen w-full max-w-full flex flex-col bg-[#F8F6F1] text-[#202020]">
+    <div
+      dir="rtl"
+      style={themeCssVars}
+      className="min-h-screen w-full max-w-full flex flex-col bg-[var(--store-bg)] text-[var(--store-ink)]"
+    >
       {/* 1. Header */}
       <Navbar
         storeConfig={storeConfig}
@@ -426,6 +395,7 @@ export default function App() {
             activeOffers={activeOffers}
             currencyLabel={storeConfig.currencyLabel}
             storeConfig={storeConfig}
+            filterConfig={filterConfig}
             nowMs={nowMs}
             searchQuery={searchQuery}
             favoriteIds={favoriteIds}
@@ -443,9 +413,9 @@ export default function App() {
             {/* 3. Promotional Banners */}
             <HeroSection
               storeConfig={storeConfig}
-              featuredPhone={featuredPhone}
-              promoConsole={promoConsole}
-              promoHeadphones={promoHeadphones}
+              heroConfig={heroConfig}
+              products={products}
+              activeOffers={activeOffers}
               onSelectProduct={(product) => setActiveProduct(product)}
             />
 
@@ -531,6 +501,7 @@ export default function App() {
               categories={categories}
               currencyLabel={storeConfig.currencyLabel}
               storeConfig={storeConfig}
+              filterConfig={filterConfig}
               activeOffers={activeOffers}
               searchQuery={searchQuery}
               favoriteIds={favoriteIds}
@@ -559,7 +530,7 @@ export default function App() {
         )}
       </main>
 
-      {/* 9. Footer */}
+      {/* 9. Footer (including permanent independent APEX attribution) */}
       <Footer
         storeConfig={storeConfig}
         categories={categories}
@@ -624,6 +595,7 @@ export default function App() {
 
       <AccountModal
         isOpen={isAccountOpen}
+        storeConfig={storeConfig}
         customerInfo={customerInfo}
         cartCount={totalCartCount}
         onSaveCustomerInfo={setCustomerInfo}

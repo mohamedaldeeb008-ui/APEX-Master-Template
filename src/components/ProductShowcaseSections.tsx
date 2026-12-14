@@ -40,21 +40,23 @@ export function ProductShowcaseSection({
     <section
       id={id}
       className={`${
-        surface === 'white' ? 'bg-white' : 'bg-[#F8F6F1]'
-      } py-10 sm:py-16 border-b border-[#E5E0D5]`}
+        surface === 'white' ? 'bg-[var(--store-surface)]' : 'bg-[var(--store-bg)]'
+      } py-10 sm:py-16 border-b border-[var(--store-border)]`}
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 sm:pb-8 border-b border-[#E5E0D5]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 sm:pb-8 border-b border-[var(--store-border)]">
           <div>
-            <p className="text-xs sm:text-sm font-semibold text-[#8E6F3E] mb-1">{eyebrow}</p>
-            <h2 className="font-display text-xl sm:text-3xl font-extrabold text-[#202020] [text-wrap:balance]">
+            <p className="text-xs sm:text-sm font-semibold text-[var(--store-accent-text)] mb-1">
+              {eyebrow}
+            </p>
+            <h2 className="font-display text-xl sm:text-3xl font-extrabold text-[var(--store-ink)] [text-wrap:balance]">
               {title}
             </h2>
           </div>
 
           <a
             href="#catalog"
-            className="text-xs sm:text-sm font-semibold text-[#202020] hover:text-[#8E6F3E] transition-colors whitespace-nowrap self-start sm:self-auto"
+            className="text-xs sm:text-sm font-semibold text-[var(--store-ink)] hover:text-[var(--store-accent-text)] transition-colors whitespace-nowrap self-start sm:self-auto"
           >
             استعراض باقي المنتجات ←
           </a>

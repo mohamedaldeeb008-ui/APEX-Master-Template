@@ -45,9 +45,9 @@ export function ProductCard({
   };
 
   return (
-    <article className="group flex flex-col bg-white border border-[#E5E0D5] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#202020]/5 hover:border-[#C5A46D]">
+    <article className="group flex flex-col bg-[var(--store-surface)] border border-[var(--store-border)] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/5 hover:border-[var(--store-accent)]">
       {/* Large 4:3 Product Image (aspect ratio strictly preserved) */}
-      <div className="relative aspect-[4/3] w-full bg-[#F8F6F1] overflow-hidden">
+      <div className="relative aspect-[4/3] w-full bg-[var(--store-bg)] overflow-hidden">
         <button
           type="button"
           onClick={() => onOpenDetails(product)}
@@ -65,7 +65,7 @@ export function ProductCard({
 
         {/* Discount Label when applicable */}
         {activeOffer && (
-          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#202020] text-[#C5A46D] border border-[#C5A46D]/60 text-xs font-bold tracking-wide pointer-events-none">
+          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[var(--store-ink)] text-[var(--store-accent)] border border-[var(--store-accent)]/60 text-xs font-bold tracking-wide pointer-events-none">
             خصم {activeOffer.discountPercent}%
           </span>
         )}
@@ -83,12 +83,12 @@ export function ProductCard({
             aria-pressed={isFavorite}
             className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
               isFavorite
-                ? 'bg-[#202020] border-[#C5A46D] text-[#C5A46D]'
-                : 'bg-white/95 border-[#E5E0D5] text-[#202020] hover:border-[#C5A46D]'
+                ? 'bg-[var(--store-ink)] border-[var(--store-accent)] text-[var(--store-accent)]'
+                : 'bg-[var(--store-surface)]/95 border-[var(--store-border)] text-[var(--store-ink)] hover:border-[var(--store-accent)]'
             }`}
           >
             <Heart
-              className={`w-4 h-4 ${isFavorite ? 'fill-[#C5A46D]' : ''}`}
+              className={`w-4 h-4 ${isFavorite ? 'fill-[var(--store-accent)]' : ''}`}
               aria-hidden="true"
             />
           </button>
@@ -104,8 +104,8 @@ export function ProductCard({
             aria-pressed={isCompared}
             className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
               isCompared
-                ? 'bg-[#C5A46D] border-[#C5A46D] text-[#202020]'
-                : 'bg-white/95 border-[#E5E0D5] text-[#202020] hover:border-[#C5A46D]'
+                ? 'bg-[var(--store-accent)] border-[var(--store-accent)] text-[var(--store-ink)]'
+                : 'bg-[var(--store-surface)]/95 border-[var(--store-border)] text-[var(--store-ink)] hover:border-[var(--store-accent)]'
             }`}
           >
             <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
@@ -117,9 +117,9 @@ export function ProductCard({
       <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3.5">
         <div className="space-y-1.5">
           {/* Unboxed Metadata */}
-          <div className="flex items-center justify-between gap-2 text-xs text-[#73726E]">
+          <div className="flex items-center justify-between gap-2 text-xs text-[var(--store-ink-subtle)]">
             <span className="truncate">{product.categoryLabel}</span>
-            <span className="text-[#8E6F3E] font-medium whitespace-nowrap shrink-0">
+            <span className="text-[var(--store-accent-text)] font-medium whitespace-nowrap shrink-0">
               {product.availability}
             </span>
           </div>
@@ -130,10 +130,10 @@ export function ProductCard({
             onClick={() => onOpenDetails(product)}
             className="text-right w-full cursor-pointer group/title"
           >
-            <h3 className="font-display text-base sm:text-lg font-bold text-[#202020] group-hover/title:text-[#8E6F3E] transition-colors leading-snug">
+            <h3 className="font-display text-base sm:text-lg font-bold text-[var(--store-ink)] group-hover/title:text-[var(--store-accent-text)] transition-colors leading-snug">
               {product.arabicName}
             </h3>
-            <p className="text-[11px] font-mono text-[#73726E] mt-0.5 truncate">
+            <p className="text-[11px] font-mono text-[var(--store-ink-subtle)] mt-0.5 truncate">
               {product.name}
             </p>
           </button>
@@ -144,11 +144,11 @@ export function ProductCard({
           </p>
         </div>
 
-        {/* Price in Libyan Dinars + Actions */}
-        <div className="pt-3.5 border-t border-[#F0ECE3] space-y-3">
+        {/* Price + Actions */}
+        <div className="pt-3.5 border-t border-[var(--store-border-subtle)] space-y-3">
           <div className="flex items-baseline justify-between gap-2">
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-lg sm:text-xl font-extrabold text-[#202020] tabular-nums">
+              <span className="font-display text-lg sm:text-xl font-extrabold text-[var(--store-ink)] tabular-nums">
                 {formatPrice(displayPrice, currencyLabel)}
               </span>
               {originalPrice && (
@@ -157,7 +157,7 @@ export function ProductCard({
                 </span>
               )}
             </div>
-            <span className="text-xs text-[#73726E] whitespace-nowrap">
+            <span className="text-xs text-[var(--store-ink-subtle)] whitespace-nowrap">
               {product.storageOptions[0].label}
             </span>
           </div>
@@ -168,8 +168,8 @@ export function ProductCard({
               onClick={handleQuickAdd}
               className={`col-span-7 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2.5 min-h-[44px] rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                 justAdded
-                  ? 'bg-[#C5A46D] text-[#202020]'
-                  : 'bg-[#202020] hover:bg-[#353535] text-white'
+                  ? 'bg-[var(--store-accent)] text-[var(--store-ink)]'
+                  : 'bg-[var(--store-ink)] hover:opacity-90 text-white'
               }`}
             >
               {justAdded ? (
@@ -179,7 +179,7 @@ export function ProductCard({
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-4 h-4 text-[#C5A46D] shrink-0" aria-hidden="true" />
+                  <ShoppingBag className="w-4 h-4 text-[var(--store-accent)] shrink-0" aria-hidden="true" />
                   <span>أضف للسلة</span>
                 </>
               )}
@@ -196,9 +196,9 @@ export function ProductCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`اطلب ${product.arabicName} عبر واتساب`}
-              className="col-span-5 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2.5 min-h-[44px] rounded-lg border border-[#D8D1C5] hover:border-[#202020] text-[#202020] text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap"
+              className="col-span-5 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2.5 min-h-[44px] rounded-lg border border-[var(--store-border-strong)] hover:border-[var(--store-ink)] text-[var(--store-ink)] text-xs sm:text-sm font-medium transition-colors duration-150 whitespace-nowrap"
             >
-              <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#8E6F3E]" />
+              <WhatsAppIcon className="w-4 h-4 shrink-0 text-[var(--store-accent-text)]" />
               <span>واتساب</span>
             </a>
           </div>

@@ -6,13 +6,32 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --store-bg: #F8F6F1;
+  --store-surface: #FFFFFF;
+  --store-surface-alt: #EFECE4;
+  --store-ink: #202020;
+  --store-ink-muted: #6B6A66;
+  --store-ink-subtle: #73726E;
+  --store-accent: #C5A46D;
+  --store-accent-hover: #D4B682;
+  --store-accent-text: #8E6F3E;
+  --store-border: #E5E0D5;
+  --store-border-strong: #D8D1C5;
+  --store-border-subtle: #F0ECE3;
+  --store-hero-bg: #202020;
+  --store-hero-card: #2A2A2A;
+  --store-hero-text: #F8F6F1;
+  --store-hero-muted: #D8D4CC;
+}
+
 @layer base {
   html,
   body {
     max-width: 100%;
     overflow-x: clip;
-    background-color: #f8f6f1;
-    color: #202020;
+    background-color: var(--store-bg);
+    color: var(--store-ink);
   }
 
   html {
@@ -26,7 +45,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid #c5a46d;
+    outline: 2px solid var(--store-accent);
     outline-offset: 2px;
   }
 }

@@ -30,11 +30,11 @@ export function ProductImage({
       <div
         className={`w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center ${
           darkFallback
-            ? 'bg-gradient-to-br from-zinc-900 via-zinc-950 to-blue-950/40 text-zinc-200'
-            : 'bg-gradient-to-br from-zinc-100 via-zinc-50 to-blue-50 text-zinc-700'
+            ? 'bg-[var(--store-hero-bg)] text-[var(--store-hero-text)]'
+            : 'bg-[var(--store-bg)] text-[var(--store-ink)]'
         }`}
       >
-        <Smartphone className="w-10 h-10 text-blue-600" aria-hidden="true" />
+        <Smartphone className="w-10 h-10 text-[var(--store-accent)]" aria-hidden="true" />
         <span className="text-sm font-medium">{fallbackTitle}</span>
       </div>
     );

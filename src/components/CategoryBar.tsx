@@ -19,7 +19,7 @@ export function CategoryBar({
   return (
     <section
       aria-label="أقسام المتجر الرئيسية"
-      className="bg-[#F8F6F1] border-b border-[#E5E0D5] py-3 sm:py-4"
+      className="bg-[var(--store-bg)] border-b border-[var(--store-border)] py-3 sm:py-4"
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 sm:gap-2.5">
@@ -33,11 +33,11 @@ export function CategoryBar({
                 aria-current={isActive ? 'page' : undefined}
                 className={`group flex flex-col items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl border transition-all duration-150 cursor-pointer text-center min-h-[86px] ${
                   isActive
-                    ? 'bg-[#202020] text-white border-[#C5A46D] shadow-sm'
-                    : 'bg-white text-[#202020] border-[#E5E0D5] hover:border-[#C5A46D]'
+                    ? 'bg-[var(--store-ink)] text-white border-[var(--store-accent)] shadow-sm'
+                    : 'bg-[var(--store-surface)] text-[var(--store-ink)] border-[var(--store-border)] hover:border-[var(--store-accent)]'
                 }`}
               >
-                <div className="w-full aspect-[16/10] rounded-lg overflow-hidden bg-[#F8F6F1] shrink-0">
+                <div className="w-full aspect-[16/10] rounded-lg overflow-hidden bg-[var(--store-bg)] shrink-0">
                   <ProductImage
                     src={category.thumbnail}
                     alt={category.label}
